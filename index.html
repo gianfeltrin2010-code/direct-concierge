@@ -17,22 +17,24 @@ p{margin:0;color:#f0a79b;min-height:24px}
 </style>
 </head>
 <body>
-<form id="f"><h1>Diese Seite ist geschützt</h1>
-<label>Passwort<input id="p" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" autofocus></label>
-<label class="r"><input id="z" type="checkbox">Passwort anzeigen</label>
-<label class="r"><input id="m" type="checkbox">Auf diesem Gerät angemeldet bleiben</label>
+<form id="f"><h1 id="th">Diese Seite ist geschützt</h1>
+<label><span id="tp">Passwort</span><input id="p" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" autofocus></label>
+<label class="r"><input id="z" type="checkbox"><span id="tz">Passwort anzeigen</span></label>
+<label class="r"><input id="m" type="checkbox"><span id="tm">Auf diesem Gerät angemeldet bleiben</span></label>
 <button id="b">Öffnen</button><p id="s" role="alert"></p></form>
 <script>
 {
-const S='v1Fk2Ntv84ekvKpOTldZjQ==',I='0aoKTRRJ82FyKbjq',K='geschuetzte-seite-'+S.slice(0,8),$=i=>document.getElementById(i),u=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)),C=crypto.subtle;
+const S='Aym5ILjDHN/0E/EMB8tQbQ==',I='6lhVT75YN1VySdsP',K='geschuetzte-seite-'+S.slice(0,8),$=i=>document.getElementById(i),u=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)),C=crypto.subtle;
+const T={en:['This page is protected','Password','Show password','Stay signed in on this device','Open','The page could not be loaded. Please reload.','The password is not correct.','Protected page'],fr:['Cette page est protégée','Mot de passe','Afficher le mot de passe','Rester connecté sur cet appareil','Ouvrir','La page n’a pas pu être chargée. Veuillez recharger.','Le mot de passe est incorrect.','Page protégée']}[navigator.language.slice(0,2)]||0;
+if(T){document.documentElement.lang=navigator.language.slice(0,2);document.title=T[7];['th','tp','tz','tm','b'].forEach((i,j)=>$(i).textContent=T[j])}
 const daten=fetch('inhalt.bin').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()});daten.catch(()=>{});
 const zeig=async raw=>{const k=await C.importKey('raw',raw,'AES-GCM',false,['decrypt']);const t=new TextDecoder().decode(await C.decrypt({name:'AES-GCM',iv:u(I)},k,await daten));document.open();document.write(t);document.close()};
 $('z').onchange=e=>{$('p').type=e.target.checked?'text':'password'};
 $('f').onsubmit=async e=>{e.preventDefault();$('b').disabled=true;$('s').textContent='';
- try{await daten}catch{$('s').textContent='Die Seite konnte nicht geladen werden. Bitte neu laden.';$('b').disabled=false;return}
+ try{await daten}catch{$('s').textContent=T?T[5]:'Die Seite konnte nicht geladen werden. Bitte neu laden.';$('b').disabled=false;return}
  try{const w=$('p').value.toLowerCase().replace(/[^a-z0-9]/g,''),raw=await C.deriveBits({name:'PBKDF2',salt:u(S),iterations:600000,hash:'SHA-256'},await C.importKey('raw',new TextEncoder().encode(w),'PBKDF2',false,['deriveBits']),256),merk=$('m').checked;
   if(merk)try{localStorage.setItem(K,btoa(String.fromCharCode(...new Uint8Array(raw))))}catch{}
-  await zeig(raw)}catch{try{localStorage.removeItem(K)}catch{}$('s').textContent='Das Passwort stimmt nicht.';$('b').disabled=false;$('p').select()}};
+  await zeig(raw)}catch{try{localStorage.removeItem(K)}catch{}$('s').textContent=T?T[6]:'Das Passwort stimmt nicht.';$('b').disabled=false;$('p').select()}};
 let g=null;try{g=localStorage.getItem(K)}catch{}if(g)zeig(u(g)).catch(()=>{try{localStorage.removeItem(K)}catch{}});
 }
 </script>
