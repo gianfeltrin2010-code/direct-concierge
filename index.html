@@ -24,7 +24,7 @@ p{margin:0;color:#f0a79b;min-height:24px}
 <button id="b">Öffnen</button><p id="s" role="alert"></p></form>
 <script>
 {
-const S='IPZnxbQxPKmIO6UCDCZlhA==',I='0Gi4WoFGsjIhIp/t',K='geschuetzte-seite-'+S.slice(0,8),$=i=>document.getElementById(i),u=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)),C=crypto.subtle;
+const S='4EnNVMXFSBx06jELqMy3pQ==',I='1EIUe+j4RByIhgJy',K='geschuetzte-seite-'+S.slice(0,8),$=i=>document.getElementById(i),u=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)),C=crypto.subtle;
 const T={en:['This page is protected','Password','Show password','Stay signed in on this device','Open','The page could not be loaded. Please reload.','The password is not correct.','Protected page','Please update your browser.'],fr:['Cette page est protégée','Mot de passe','Afficher le mot de passe','Rester connecté sur cet appareil','Ouvrir','La page n’a pas pu être chargée. Veuillez recharger.','Le mot de passe est incorrect.','Page protégée','Veuillez mettre à jour votre navigateur.']}[navigator.language.slice(0,2)]||0;
 if(T){document.documentElement.lang=navigator.language.slice(0,2);document.title=T[7];['th','tp','tz','tm','b'].forEach((i,j)=>$(i).textContent=T[j])}
 const daten=fetch('inhalt.bin').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()});daten.catch(()=>{});
