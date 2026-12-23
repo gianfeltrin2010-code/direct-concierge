@@ -24,19 +24,19 @@ p{margin:0;color:#f0a79b;min-height:24px}
 <button id="b">Öffnen</button><p id="s" role="alert"></p></form>
 <script>
 {
-const S='d7lFMB1+UgHNEJ9CwIefFQ==',I='hpSOIIdYwQaUOOoK',K='geschuetzte-seite-'+S.slice(0,8),$=i=>document.getElementById(i),u=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)),C=crypto.subtle;
+const S='d7lFMB1+UgHNEJ9CwIefFQ==',K='geschuetzte-seite-'+S.slice(0,8),$=i=>document.getElementById(i),u=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)),C=crypto.subtle;
 const T={en:['This page is protected','Password','Show password','Stay signed in on this device','Open','The page could not be loaded. Please reload.','The password is not correct.','Protected page','Please update your browser.'],fr:['Cette page est protégée','Mot de passe','Afficher le mot de passe','Rester connecté sur cet appareil','Ouvrir','La page n’a pas pu être chargée. Veuillez recharger.','Le mot de passe est incorrect.','Page protégée','Veuillez mettre à jour votre navigateur.']}[navigator.language.slice(0,2)]||0;
 if(T){document.documentElement.lang=navigator.language.slice(0,2);document.title=T[7];['th','tp','tz','tm','b'].forEach((i,j)=>$(i).textContent=T[j])}
-const daten=fetch('inhalt.bin').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()});daten.catch(()=>{});
-const zeig=async raw=>{const k=await C.importKey('raw',raw,'AES-GCM',false,['decrypt']);const r=await C.decrypt({name:'AES-GCM',iv:u(I)},k,await daten),t=await new Response(new Blob([r]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text();document.open();document.write(t);document.close()};
+const daten=fetch('stand.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():Date.now()).catch(()=>Date.now()).then(v=>fetch('inhalt.bin?v='+String(v).trim())).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()});daten.catch(()=>{});
+const zeig=async raw=>{const k=await C.importKey('raw',raw,'AES-GCM',false,['decrypt']);const d=new Uint8Array(await daten),r=await C.decrypt({name:'AES-GCM',iv:d.slice(0,12)},k,d.slice(12)),t=await new Response(new Blob([r]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text();document.open();document.write(t);document.close()};
 $('z').onchange=e=>{$('p').type=e.target.checked?'text':'password'};
 $('f').onsubmit=async e=>{e.preventDefault();$('b').disabled=true;$('s').textContent='';
  if(!window.DecompressionStream){$('s').textContent=T?T[8]:'Bitte aktualisieren Sie Ihren Browser.';$('b').disabled=false;return}
  try{await daten}catch{$('s').textContent=T?T[5]:'Die Seite konnte nicht geladen werden. Bitte neu laden.';$('b').disabled=false;return}
  try{const w=$('p').value.toLowerCase().replace(/[^a-z0-9]/g,''),raw=await C.deriveBits({name:'PBKDF2',salt:u(S),iterations:600000,hash:'SHA-256'},await C.importKey('raw',new TextEncoder().encode(w),'PBKDF2',false,['deriveBits']),256),merk=$('m').checked;
-  if(merk)try{localStorage.setItem(K,btoa(String.fromCharCode(...new Uint8Array(raw))))}catch{}
-  await zeig(raw)}catch{try{localStorage.removeItem(K)}catch{}$('s').textContent=T?T[6]:'Das Passwort stimmt nicht.';$('b').disabled=false;$('p').select()}};
-let g=null;try{g=localStorage.getItem(K)}catch{}if(g)zeig(u(g)).catch(()=>{try{localStorage.removeItem(K)}catch{}});
+  const g=btoa(String.fromCharCode(...new Uint8Array(raw)));try{sessionStorage.setItem(K,g);if(merk)localStorage.setItem(K,g)}catch{}
+  await zeig(raw)}catch{try{localStorage.removeItem(K);sessionStorage.removeItem(K)}catch{}$('s').textContent=T?T[6]:'Das Passwort stimmt nicht.';$('b').disabled=false;$('p').select()}};
+let g=null;try{g=sessionStorage.getItem(K)||localStorage.getItem(K)}catch{}if(g)daten.then(()=>zeig(u(g))).catch(e=>{if(e?.name==='OperationError')try{localStorage.removeItem(K);sessionStorage.removeItem(K)}catch{}});
 }
 </script>
 </body>
